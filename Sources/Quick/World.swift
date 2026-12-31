@@ -200,7 +200,7 @@ final internal class World: _WorldBase {
     }
 
     internal var includedExampleCount: Int {
-        return includedExamples().count
+        return includedExamples().count + AsyncWorld.sharedWorld.includedExampleCount
     }
 
     internal lazy var cachedIncludedExampleCount: Int = self.includedExampleCount

@@ -147,6 +147,45 @@ func qck_runSpecs(_ specClasses: [AsyncSpec.Type]) -> XCTestRun? {
     }
 }
 
+/**
+ Runs an XCTestSuite containing the given QuickSpec and/or AsyncSpec subclasses in an isolated
+ World and AsyncWorld with suite hooks (including `afterSuite`) enabled.
+ */
+@discardableResult
+func qck_runSuite(_ specClasses: [XCTestCase.Type]) -> XCTestRun? {
+    return AsyncWorld.anotherWorld { _ -> XCTestRun? in
+        QuickConfiguration.configureSubclassesIfNeeded(world: World.sharedWorld)
+
+        #if !SWIFT_PACKAGE
+        specClasses.forEach { specClass in
+            (specClass as AnyClass).buildExamplesIfNeeded()
+        }
+        #endif
+
+        let suite = XCTestSuite(name: "MySpecs")
+        for specClass in specClasses {
+            #if canImport(Darwin)
+            let test = specClass.defaultTestSuite
+            #else
+            if let syncSpec = specClass as? QuickSpec.Type {
+                suite.addTest(TestCaseSuite(specClass: syncSpec))
+            } else if let asyncSpec = specClass as? AsyncSpec.Type {
+                suite.addTest(TestCaseSuite(specClass: asyncSpec))
+            }
+            #endif
+            #if canImport(Darwin)
+            suite.addTest(test)
+            #endif
+        }
+
+        let result: XCTestRun? = XCTestObservationCenter.shared.qck_suspendObservation {
+            suite.run()
+            return suite.testRun
+        }
+        return result
+    }
+}
+
 #if canImport(Darwin) && !SWIFT_PACKAGE
 @objc(QCKSpecRunner)
 @objcMembers

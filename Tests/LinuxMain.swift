@@ -25,6 +25,7 @@ import Quick
             _FunctionalTests_FocusedSpec_Unfocused.self,
         ],
         configurations: [
+            FunctionalTests_AfterSuite_Configuration.self,
             FunctionalTests_Configuration_AfterEach.self,
             FunctionalTests_Configuration_BeforeEach.self,
             FunctionalTests_FocusedSpec_SharedExamplesConfiguration.self,
